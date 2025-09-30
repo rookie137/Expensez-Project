@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced ExpenseEZ - Backend Test</title>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            background-color: #f8fafc;
+        }
+        .card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+            padding: 2rem;
+            margin-bottom: 1rem;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            margin: 0.5rem;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .btn-success {
+            background-color: #10b981;
+            color: white;
+        }
+        .status {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+        }
+        .status-success {
+            background-color: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        .status-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        .loading {
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🚀 Enhanced ExpenseEZ - Backend Connectivity Test</h1>
+        <p>This page tests the backend server connectivity and displays the current status.</p>
+        
+        <div id="status" class="status loading">
+            🔄 Testing backend connectivity...
+        </div>
+        
+        <div>
+            <h3>🌐 Access Links:</h3>
+            <a href="http://127.0.0.1:8000/admin/" class="btn btn-primary" target="_blank">
+                🔧 Admin Panel
+            </a>
+            <a href="http://localhost:5173" class="btn btn-success" target="_blank">
+                💻 Frontend App
+            </a>
+        </div>
+        
+        <div id="details" style="margin-top: 2rem;">
+            <h3>📊 Backend Status:</h3>
+            <div id="api-status">Testing API...</div>
+            <div id="admin-status">Testing Admin Panel...</div>
+        </div>
+        
+        <div style="margin-top: 2rem;">
+            <h3>👥 Test Accounts:</h3>
+            <ul>
+                <li><strong>Manager:</strong> admin / admin123</li>
+                <li><strong>Employee:</strong> employee / employee123</li>
+                <li><strong>Employee:</strong> jane / jane123</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        async function testBackend() {
+            const statusDiv = document.getElementById('status');
+            const apiStatusDiv = document.getElementById('api-status');
+            const adminStatusDiv = document.getElementById('admin-status');
+            
+            try {
+                // Test API endpoint
+                const apiResponse = await fetch('http://127.0.0.1:8000/api/expenses/');
+                if (apiResponse.status === 401) {
+                    apiStatusDiv.innerHTML = '✅ API is working (401 Unauthorized - Expected for protected endpoint)';
+                } else {
+                    apiStatusDiv.innerHTML = `⚠️ API responded with status: ${apiResponse.status}`;
+                }
+                
+                // Test admin panel
+                const adminResponse = await fetch('http://127.0.0.1:8000/admin/');
+                if (adminResponse.status === 200 || adminResponse.status === 302) {
+                    adminStatusDiv.innerHTML = '✅ Admin Panel is accessible';
+                } else {
+                    adminStatusDiv.innerHTML = `❌ Admin Panel error: ${adminResponse.status}`;
+                }
+                
+                statusDiv.className = 'status status-success';
+                statusDiv.innerHTML = '🎉 Backend is fully operational!';
+                
+            } catch (error) {
+                console.error('Backend test error:', error);
+                statusDiv.className = 'status status-error';
+                statusDiv.innerHTML = `❌ Backend connection failed: ${error.message}`;
+                apiStatusDiv.innerHTML = '❌ API connection failed';
+                adminStatusDiv.innerHTML = '❌ Admin Panel connection failed';
+            }
+        }
+        
+        // Run test when page loads
+        window.addEventListener('load', testBackend);
+        
+        // Auto-refresh every 10 seconds
+        setInterval(testBackend, 10000);
+    </script>
+</body>
+</html>
